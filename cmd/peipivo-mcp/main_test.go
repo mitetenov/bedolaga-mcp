@@ -16,8 +16,8 @@ func TestLaunchModes(t *testing.T) {
 	if e := run([]string{"invalid"}); e == nil {
 		t.Fatal("invalid command accepted")
 	}
-	t.Setenv("BEDOLAGA_API_URL", "")
-	t.Setenv("BEDOLAGA_API_KEY", "")
+	t.Setenv("PEIPIVO_SUPPORT_API_URL", "")
+	t.Setenv("PEIPIVO_SUPPORT_API_KEY", "")
 	if e := run([]string{"http"}); e == nil {
 		t.Fatal("missing upstream configuration accepted")
 	}

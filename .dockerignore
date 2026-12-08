@@ -6,10 +6,10 @@
 !go.mod
 !go.sum
 !cmd/
-!cmd/bedolaga-mcp/
-!cmd/bedolaga-mcp/*.go
+!cmd/peipivo-mcp/
+!cmd/peipivo-mcp/*.go
 !internal/
-!internal/bedolaga/
-!internal/bedolaga/*.go
-!internal/bedolaga/tools.json
+!internal/peipivo/
+!internal/peipivo/*.go
+!internal/peipivo/tools.json
 **/*_test.go

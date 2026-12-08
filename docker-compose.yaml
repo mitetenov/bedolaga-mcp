@@ -1,5 +1,5 @@
 services:
-  bedolaga-mcp:
+  peipivo-mcp:
     build: .
     # Internal-only: supportBot reaches the MCP server over the internal
     # Docker network. Port 3100 is NOT published to the host in production.
@@ -9,9 +9,9 @@ services:
     #   - "127.0.0.1:3100:3100"
     environment:
       # Passed through from .env (required; compose fails fast if unset).
-      - BEDOLAGA_API_URL=${BEDOLAGA_API_URL:?set BEDOLAGA_API_URL in .env}
-      - BEDOLAGA_API_KEY=${BEDOLAGA_API_KEY:?set BEDOLAGA_API_KEY in .env}
-      - BEDOLAGA_TIMEOUT_MS=${BEDOLAGA_TIMEOUT_MS:-10000}
+      - PEIPIVO_SUPPORT_API_URL=${PEIPIVO_SUPPORT_API_URL:?set PEIPIVO_SUPPORT_API_URL in .env}
+      - PEIPIVO_SUPPORT_API_KEY=${PEIPIVO_SUPPORT_API_KEY:?set PEIPIVO_SUPPORT_API_KEY in .env}
+      - PEIPIVO_TIMEOUT_MS=${PEIPIVO_TIMEOUT_MS:-10000}
       # Bind settings for the HTTP transport. Legacy HOST/PORT are REMOVED
       # migration settings — new deployments must set MCP_HTTP_HOST/MCP_HTTP_PORT
       # (the launcher keeps a temporary compatibility fallback only).
@@ -20,7 +20,7 @@ services:
     healthcheck:
       # Liveness: GET /health must return 200. Non-zero exit if the process is
       # alive but not serving.
-      test: ["CMD", "/app/bedolaga-mcp", "healthcheck"]
+      test: ["CMD", "/app/peipivo-mcp", "healthcheck"]
       interval: 30s
       timeout: 5s
       retries: 3
@@ -29,4 +29,4 @@ services:
     # crash-loop caused by a config/startup error surfaces to the operator
     # instead of restarting forever (the previous unless-stopped masked it).
     restart: on-failure:5
-    command: /app/bedolaga-mcp http
+    command: /app/peipivo-mcp http

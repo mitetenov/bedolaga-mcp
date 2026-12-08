@@ -44,7 +44,7 @@ jobs:
       - name: Static checks
         run: go vet ./...
       - name: Build production executable
-        run: CGO_ENABLED=0 go build -trimpath -o /tmp/bedolaga-mcp ./cmd/bedolaga-mcp
+        run: CGO_ENABLED=0 go build -trimpath -o /tmp/peipivo-mcp ./cmd/peipivo-mcp
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - name: Build container
@@ -54,9 +54,9 @@ jobs:
           platforms: linux/amd64
           push: false
           load: true
-          tags: bedolaga-mcp:test
-          cache-from: type=gha,scope=bedolaga-mcp
-          cache-to: type=gha,scope=bedolaga-mcp,mode=max
+          tags: peipivo-mcp:test
+          cache-from: type=gha,scope=peipivo-mcp
+          cache-to: type=gha,scope=peipivo-mcp,mode=max
 
 
 
@@ -64,7 +64,7 @@ jobs:
     needs: smoke
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     concurrency:
-      group: bedolaga-mcp-publication
+      group: peipivo-mcp-publication
       cancel-in-progress: false
     runs-on: ubuntu-26.04
     steps:
@@ -79,7 +79,7 @@ jobs:
       - name: Read package version
         id: version
         run: |
-          VER=$(sed -n 's/^const Version = "\(.*\)"/\1/p' internal/bedolaga/config.go)
+          VER=$(sed -n 's/^const Version = "\(.*\)"/\1/p' internal/peipivo/config.go)
           echo "tag=$VER" >> "$GITHUB_OUTPUT"
       - name: Build and push (latest + version + immutable commit tag)
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
@@ -87,9 +87,9 @@ jobs:
           context: .
           platforms: linux/amd64
           push: true
-          cache-from: type=gha,scope=bedolaga-mcp
-          cache-to: type=gha,scope=bedolaga-mcp,mode=max
+          cache-from: type=gha,scope=peipivo-mcp
+          cache-to: type=gha,scope=peipivo-mcp,mode=max
           tags: |
-            ${{ secrets.DOCKERHUB_USERNAME }}/bedolaga-mcp:latest
-            ${{ secrets.DOCKERHUB_USERNAME }}/bedolaga-mcp:${{ steps.version.outputs.tag }}
-            ${{ secrets.DOCKERHUB_USERNAME }}/bedolaga-mcp:${{ github.sha }}
+            ${{ secrets.DOCKERHUB_USERNAME }}/peipivo-mcp:latest
+            ${{ secrets.DOCKERHUB_USERNAME }}/peipivo-mcp:${{ steps.version.outputs.tag }}
+            ${{ secrets.DOCKERHUB_USERNAME }}/peipivo-mcp:${{ github.sha }}

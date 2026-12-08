@@ -432,7 +432,7 @@
       "end_date": "2026-09-01T00:00:00Z",
       "autopay_enabled": null,
       "autopay_days_before": null,
-      "note": "This is the bot-side Bedolaga purchase record, not the VPN panel status. Verify the actual panel state via the separate Remnawave MCP."
+      "note": "This is the Peipivo account purchase record, not the VPN panel status. Verify the actual panel state via the separate Remnawave MCP."
     }
   },
   {
@@ -472,7 +472,7 @@
         "end_date": "2026-09-01T00:00:00Z",
         "autopay_enabled": null,
         "autopay_days_before": null,
-        "note": "This is the bot-side Bedolaga purchase record, not the VPN panel status. Verify the actual panel state via the separate Remnawave MCP."
+        "note": "This is the Peipivo account purchase record, not the VPN panel status. Verify the actual panel state via the separate Remnawave MCP."
       }
     ]
   },
@@ -497,7 +497,7 @@
       "end_date": null,
       "autopay_enabled": null,
       "autopay_days_before": null,
-      "note": "This is the bot-side Bedolaga purchase record, not the VPN panel status. Verify the actual panel state via the separate Remnawave MCP."
+      "note": "This is the Peipivo account purchase record, not the VPN panel status. Verify the actual panel state via the separate Remnawave MCP."
     }
   },
   {
@@ -521,7 +521,7 @@
       "end_date": null,
       "autopay_enabled": null,
       "autopay_days_before": null,
-      "note": "This is the bot-side Bedolaga purchase record, not the VPN panel status. Verify the actual panel state via the separate Remnawave MCP."
+      "note": "This is the Peipivo account purchase record, not the VPN panel status. Verify the actual panel state via the separate Remnawave MCP."
     }
   },
   {
@@ -545,7 +545,7 @@
       "end_date": null,
       "autopay_enabled": null,
       "autopay_days_before": null,
-      "note": "This is the bot-side Bedolaga purchase record, not the VPN panel status. Verify the actual panel state via the separate Remnawave MCP."
+      "note": "This is the Peipivo account purchase record, not the VPN panel status. Verify the actual panel state via the separate Remnawave MCP."
     }
   },
   {
@@ -586,7 +586,7 @@
         "end_date": null,
         "autopay_enabled": null,
         "autopay_days_before": null,
-        "note": "This is the bot-side Bedolaga purchase record, not the VPN panel status. Verify the actual panel state via the separate Remnawave MCP."
+        "note": "This is the Peipivo account purchase record, not the VPN panel status. Verify the actual panel state via the separate Remnawave MCP."
       },
       {
         "id": 3,
@@ -600,7 +600,7 @@
         "end_date": null,
         "autopay_enabled": null,
         "autopay_days_before": null,
-        "note": "This is the bot-side Bedolaga purchase record, not the VPN panel status. Verify the actual panel state via the separate Remnawave MCP."
+        "note": "This is the Peipivo account purchase record, not the VPN panel status. Verify the actual panel state via the separate Remnawave MCP."
       }
     ]
   },
@@ -625,7 +625,7 @@
       "end_date": null,
       "autopay_enabled": null,
       "autopay_days_before": null,
-      "note": "This is the bot-side Bedolaga purchase record, not the VPN panel status. Verify the actual panel state via the separate Remnawave MCP."
+      "note": "This is the Peipivo account purchase record, not the VPN panel status. Verify the actual panel state via the separate Remnawave MCP."
     }
   },
   {
@@ -653,7 +653,7 @@
         "end_date": null,
         "autopay_enabled": null,
         "autopay_days_before": null,
-        "note": "This is the bot-side Bedolaga purchase record, not the VPN panel status. Verify the actual panel state via the separate Remnawave MCP."
+        "note": "This is the Peipivo account purchase record, not the VPN panel status. Verify the actual panel state via the separate Remnawave MCP."
       }
     ]
   },
@@ -828,49 +828,6 @@
     "expected": "completed"
   },
   {
-    "name": "sanitize_gifts",
-    "args": [
-      {
-        "items": [
-          {
-            "id": 99,
-            "user_id": 42,
-            "type": "gift_payment",
-            "is_completed": true,
-            "amount_kopeks": -30000,
-            "payment_method": "balance",
-            "recipient_user_id": 12345,
-            "gift_token": "secret-token-xyz",
-            "description": "Gift for friend",
-            "created_at": "2026-08-01T12:00:00Z",
-            "completed_at": "2026-08-01T12:00:05Z"
-          }
-        ]
-      }
-    ],
-    "kwargs": {
-      "owner_id": 42,
-      "limit": 20
-    },
-    "expected": {
-      "scope": "own_gift_purchase_transactions",
-      "gift_purchases": [
-        {
-          "id": 99,
-          "amount_kopeks": 30000,
-          "amount_rubles": 300.0,
-          "payment_method": "balance",
-          "accounting_status": "completed",
-          "created_at": "2026-08-01T12:00:00Z",
-          "completed_at": "2026-08-01T12:00:05Z"
-        }
-      ],
-      "received_gifts_available": false,
-      "activation_status_available": false,
-      "meta": "The existing Web API exposes gift purchase accounting only."
-    }
-  },
-  {
     "name": "money_pair",
     "args": [
       50000
@@ -965,7 +922,7 @@
       "limit": 5
     },
     "expected": {
-      "scope": "bedolaga_accounting_transactions",
+      "scope": "account_balance_transactions",
       "payments": [
         {
           "id": 1,
@@ -1047,7 +1004,7 @@
       "limit": 5
     },
     "expected": {
-      "scope": "bedolaga_accounting_transactions",
+      "scope": "account_balance_transactions",
       "payments": [
         {
           "id": 999,
@@ -1064,14 +1021,6 @@
       ],
       "meta": "This does not expose payment-provider attempt status. not_completed is not proof of pending or failure."
     }
-  },
-  {
-    "name": "mask_code",
-    "args": [
-      "SUMMER"
-    ],
-    "kwargs": {},
-    "expected": "SU***ER"
   },
   {
     "name": "money_pair",
@@ -1093,113 +1042,6 @@
     "expected": {
       "balance_kopeks": 10000,
       "balance_rubles": 100.0
-    }
-  },
-  {
-    "name": "sanitize_promocode",
-    "args": [
-      {
-        "id": 1,
-        "code": "SUMMER",
-        "is_active": true,
-        "is_valid": true,
-        "type": "balance",
-        "balance_bonus_kopeks": 10000,
-        "subscription_days": 0,
-        "traffic_gb": 0,
-        "uses_left": 12,
-        "valid_from": "2026-08-01T00:00:00Z",
-        "valid_until": "2030-01-01T00:00:00Z",
-        "created_by": "admin@example.com"
-      },
-      "SUMMER"
-    ],
-    "kwargs": {
-      "lookup_incomplete": false
-    },
-    "expected": {
-      "scope": "global_promocode_definition",
-      "code_masked": "SU***ER",
-      "globally_valid": true,
-      "reason_code": null,
-      "type": "balance",
-      "balance_bonus_kopeks": 10000,
-      "balance_bonus_rubles": 100.0,
-      "subscription_days": 0,
-      "traffic_gb": 0,
-      "uses_left": 12,
-      "valid_from": "2026-08-01T00:00:00Z",
-      "valid_until": "2030-01-01T00:00:00Z",
-      "user_eligibility": "unknown",
-      "meta": "Global validity only; the existing API cannot check whether this user already used or may apply the code."
-    }
-  },
-  {
-    "name": "mask_code",
-    "args": [
-      "UNKNOWN"
-    ],
-    "kwargs": {},
-    "expected": "UN***WN"
-  },
-  {
-    "name": "sanitize_promocode",
-    "args": [
-      null,
-      "UNKNOWN"
-    ],
-    "kwargs": {
-      "lookup_incomplete": false
-    },
-    "expected": {
-      "scope": "global_promocode_definition",
-      "code_masked": "UN***WN",
-      "globally_valid": false,
-      "reason_code": "not_found",
-      "type": null,
-      "balance_bonus_kopeks": null,
-      "balance_bonus_rubles": null,
-      "subscription_days": 0,
-      "traffic_gb": 0,
-      "uses_left": null,
-      "valid_from": null,
-      "valid_until": null,
-      "user_eligibility": "unknown",
-      "meta": "Global validity only; the existing API cannot check whether this user already used or may apply the code."
-    }
-  },
-  {
-    "name": "mask_code",
-    "args": [
-      "TARGET"
-    ],
-    "kwargs": {},
-    "expected": "TA***ET"
-  },
-  {
-    "name": "sanitize_promocode",
-    "args": [
-      null,
-      "TARGET"
-    ],
-    "kwargs": {
-      "lookup_incomplete": true
-    },
-    "expected": {
-      "scope": "global_promocode_definition",
-      "code_masked": "TA***ET",
-      "globally_valid": false,
-      "reason_code": "lookup_incomplete",
-      "type": null,
-      "balance_bonus_kopeks": null,
-      "balance_bonus_rubles": null,
-      "subscription_days": 0,
-      "traffic_gb": 0,
-      "uses_left": null,
-      "valid_from": null,
-      "valid_until": null,
-      "user_eligibility": "unknown",
-      "meta": "Global validity only; the existing API cannot check whether this user already used or may apply the code."
     }
   },
   {
@@ -1462,7 +1304,7 @@
       "end_date": "2026-09-01T00:00:00Z",
       "autopay_enabled": null,
       "autopay_days_before": null,
-      "note": "This is the bot-side Bedolaga purchase record, not the VPN panel status. Verify the actual panel state via the separate Remnawave MCP."
+      "note": "This is the Peipivo account purchase record, not the VPN panel status. Verify the actual panel state via the separate Remnawave MCP."
     }
   },
   {
@@ -1517,7 +1359,7 @@
         "end_date": "2026-09-01T00:00:00Z",
         "autopay_enabled": null,
         "autopay_days_before": null,
-        "note": "This is the bot-side Bedolaga purchase record, not the VPN panel status. Verify the actual panel state via the separate Remnawave MCP."
+        "note": "This is the Peipivo account purchase record, not the VPN panel status. Verify the actual panel state via the separate Remnawave MCP."
       }
     ]
   },
@@ -1637,7 +1479,7 @@
           "end_date": "2026-09-01T00:00:00Z",
           "autopay_enabled": null,
           "autopay_days_before": null,
-          "note": "This is the bot-side Bedolaga purchase record, not the VPN panel status. Verify the actual panel state via the separate Remnawave MCP."
+          "note": "This is the Peipivo account purchase record, not the VPN panel status. Verify the actual panel state via the separate Remnawave MCP."
         }
       ],
       "meta": "deposit = a balance credit (money added to the balance), not a purchase. Only a completed subscription_payment confirms a purchase. bot_record_status is the bot-side purchase record, not the VPN panel status; verify the actual panel state via the separate Remnawave MCP."
@@ -1672,64 +1514,6 @@
     ],
     "kwargs": {},
     "expected": "completed"
-  },
-  {
-    "name": "sanitize_gifts",
-    "args": [
-      {
-        "items": [
-          {
-            "id": 99,
-            "user_id": 42,
-            "type": "gift_purchase",
-            "is_completed": true,
-            "amount_kopeks": -30000,
-            "payment_method": "card",
-            "gift_token": "secret-token",
-            "recipient": "secret-recipient",
-            "description": "Secret gift note",
-            "external_id": "secret-ext-id",
-            "created_at": "2026-08-01T12:00:00Z",
-            "completed_at": "2026-08-01T12:00:05Z"
-          },
-          {
-            "id": 100,
-            "user_id": 999,
-            "type": "gift_purchase",
-            "is_completed": true,
-            "amount_kopeks": -30000
-          },
-          {
-            "id": 101,
-            "user_id": 42,
-            "type": "deposit",
-            "is_completed": true,
-            "amount_kopeks": 50000
-          }
-        ]
-      }
-    ],
-    "kwargs": {
-      "owner_id": 42,
-      "limit": 20
-    },
-    "expected": {
-      "scope": "own_gift_purchase_transactions",
-      "gift_purchases": [
-        {
-          "id": 99,
-          "amount_kopeks": 30000,
-          "amount_rubles": 300.0,
-          "payment_method": "card",
-          "accounting_status": "completed",
-          "created_at": "2026-08-01T12:00:00Z",
-          "completed_at": "2026-08-01T12:00:05Z"
-        }
-      ],
-      "received_gifts_available": false,
-      "activation_status_available": false,
-      "meta": "The existing Web API exposes gift purchase accounting only."
-    }
   },
   {
     "name": "money_pair",
@@ -1799,7 +1583,7 @@
       "limit": 5
     },
     "expected": {
-      "scope": "bedolaga_accounting_transactions",
+      "scope": "account_balance_transactions",
       "payments": [
         {
           "id": 1,
@@ -1862,79 +1646,6 @@
     }
   },
   {
-    "name": "sanitize_referrals",
-    "args": [
-      {
-        "referrer": {
-          "referral_code": "SAFE42",
-          "effective_referral_commission_percent": 15,
-          "invited_count": 3,
-          "active_referrals": 2,
-          "total_earned_kopeks": 5000,
-          "month_earned_kopeks": 1000
-        },
-        "referrals": {
-          "items": [
-            {
-              "telegram_id": 123,
-              "email": "third-party@example.com",
-              "username": "third-party"
-            }
-          ]
-        }
-      }
-    ],
-    "kwargs": {
-      "raw_user": {
-        "id": 42,
-        "telegram_id": 777,
-        "email": "must-not-leak@example.com",
-        "username": "owner",
-        "first_name": "Owner",
-        "last_name": "User",
-        "status": "active",
-        "balance_kopeks": 35000,
-        "has_made_first_topup": true,
-        "has_had_paid_subscription": true,
-        "referral_code": "SAFE42",
-        "referred_by_id": 9,
-        "promo_group": {
-          "name": "Friends",
-          "server_discount_percent": 10,
-          "traffic_discount_percent": 20,
-          "device_discount_percent": 30,
-          "internal_rule": "must-not-leak"
-        },
-        "subscriptions": [
-          {
-            "id": 11,
-            "status": "active",
-            "actual_status": "active",
-            "is_trial": false,
-            "tariff_id": 5,
-            "tariff_name": "Plus",
-            "start_date": "2026-08-01T00:00:00Z",
-            "end_date": "2026-09-01T00:00:00Z",
-            "subscription_url": "https://must-not-leak.example"
-          }
-        ]
-      }
-    },
-    "expected": {
-      "referral_code": "SAFE42",
-      "was_referred": true,
-      "effective_referral_commission_percent": 15,
-      "invited_count": 3,
-      "active_referrals": 2,
-      "total_earned_kopeks": 5000,
-      "total_earned_rubles": 50.0,
-      "month_earned_kopeks": 1000,
-      "month_earned_rubles": 10.0,
-      "recent_referral_rewards": [],
-      "meta": "Aggregates belong to the account owner only; invited users' personal data is intentionally excluded."
-    }
-  },
-  {
     "name": "bot_subscription_record",
     "args": [
       {
@@ -1971,7 +1682,7 @@
       "end_date": "2026-09-01T00:00:00Z",
       "autopay_enabled": true,
       "autopay_days_before": 3,
-      "note": "This is the bot-side Bedolaga purchase record, not the VPN panel status. Verify the actual panel state via the separate Remnawave MCP."
+      "note": "This is the Peipivo account purchase record, not the VPN panel status. Verify the actual panel state via the separate Remnawave MCP."
     }
   },
   {
@@ -2002,7 +1713,7 @@
       "end_date": "2026-07-01T12:00:00Z",
       "autopay_enabled": null,
       "autopay_days_before": null,
-      "note": "This is the bot-side Bedolaga purchase record, not the VPN panel status. Verify the actual panel state via the separate Remnawave MCP."
+      "note": "This is the Peipivo account purchase record, not the VPN panel status. Verify the actual panel state via the separate Remnawave MCP."
     }
   },
   {
@@ -2101,7 +1812,7 @@
           "end_date": "2026-09-01T00:00:00Z",
           "autopay_enabled": true,
           "autopay_days_before": 3,
-          "note": "This is the bot-side Bedolaga purchase record, not the VPN panel status. Verify the actual panel state via the separate Remnawave MCP."
+          "note": "This is the Peipivo account purchase record, not the VPN panel status. Verify the actual panel state via the separate Remnawave MCP."
         },
         {
           "id": 10,
@@ -2115,10 +1826,10 @@
           "end_date": "2026-07-01T12:00:00Z",
           "autopay_enabled": null,
           "autopay_days_before": null,
-          "note": "This is the bot-side Bedolaga purchase record, not the VPN panel status. Verify the actual panel state via the separate Remnawave MCP."
+          "note": "This is the Peipivo account purchase record, not the VPN panel status. Verify the actual panel state via the separate Remnawave MCP."
         }
       ],
-      "meta": "Bedolaga subscription records are not the VPN panel status."
+      "meta": "Peipivo subscription records are not the VPN panel status."
     }
   },
   {
@@ -2249,12 +1960,6 @@
       "has_had_paid_subscription": true,
       "referral_code": "SAFE42",
       "was_referred": true,
-      "promo_group": {
-        "name": "Friends",
-        "server_discount_percent": 10,
-        "traffic_discount_percent": 20,
-        "device_discount_percent": 30
-      },
       "created_at": null,
       "last_activity": null
     }
@@ -2290,7 +1995,7 @@
       "end_date": "2026-09-01T00:00:00Z",
       "autopay_enabled": true,
       "autopay_days_before": 3,
-      "note": "This is the bot-side Bedolaga purchase record, not the VPN panel status. Verify the actual panel state via the separate Remnawave MCP."
+      "note": "This is the Peipivo account purchase record, not the VPN panel status. Verify the actual panel state via the separate Remnawave MCP."
     }
   },
   {
@@ -2342,10 +2047,10 @@
           "end_date": "2026-09-01T00:00:00Z",
           "autopay_enabled": true,
           "autopay_days_before": 3,
-          "note": "This is the bot-side Bedolaga purchase record, not the VPN panel status. Verify the actual panel state via the separate Remnawave MCP."
+          "note": "This is the Peipivo account purchase record, not the VPN panel status. Verify the actual panel state via the separate Remnawave MCP."
         }
       ],
-      "meta": "Bedolaga subscription records are not the VPN panel status."
+      "meta": "Peipivo subscription records are not the VPN panel status."
     }
   },
   {

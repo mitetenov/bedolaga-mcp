@@ -1,11 +1,9 @@
-package bedolaga
+package peipivo
 
 import (
 	"encoding/json"
 	"fmt"
-	"math"
 	"sort"
-	"strconv"
 	"strings"
 	"time"
 )
@@ -250,10 +248,6 @@ func userData(user M) M {
 	if name != "" {
 		out["display_name"] = name
 	}
-	out["promo_group"] = nil
-	if p, ok := user["promo_group"].(map[string]any); ok {
-		out["promo_group"] = selectFields(p, "name", "server_discount_percent", "traffic_discount_percent", "device_discount_percent")
-	}
 	return out
 }
 func billingData(user M, raw any, limit int) M {
@@ -346,7 +340,7 @@ func ticketsData(raw any, owner any) M {
 	}
 	return M{"has_tickets": len(out) > 0, "tickets": out, "meta": TICKETS_META_NOTE}
 }
-func paymentData(raw any, owner any, limit int, gifts bool) M {
+func paymentData(raw any, owner any, limit int) M {
 	out := []any{}
 	for _, v := range arr(obj(raw)["items"]) {
 		tx, ok := v.(map[string]any)
@@ -357,45 +351,33 @@ func paymentData(raw any, owner any, limit int, gifts bool) M {
 			continue
 		}
 		cat := category(tx["type"])
-		if gifts {
-			if cat != "gift_purchase" {
-				continue
-			}
-		} else {
-			switch cat {
-			case "deposit", "subscription_purchase", "gift_purchase", "refund", "failed_refund":
-			default:
-				continue
-			}
+		switch cat {
+		case "deposit", "subscription_purchase", "gift_purchase", "refund", "failed_refund":
+		default:
+			continue
 		}
 		k, r := money(tx["amount_kopeks"], true)
 		m := selectFields(tx, "id", "payment_method", "created_at", "completed_at")
 		m["amount_kopeks"] = k
 		m["amount_rubles"] = r
 		m["accounting_status"] = accounting(tx["is_completed"])
-		if !gifts {
-			m["category"] = cat
-			m["direction"] = direction(tx["type"])
-			m["raw_type"] = tx["type"]
-		}
+		m["category"] = cat
+		m["direction"] = direction(tx["type"])
+		m["raw_type"] = tx["type"]
 		out = append(out, m)
 	}
 	newest(out)
 	out = capItems(out, limit)
-	if gifts {
-		return M{"scope": "own_gift_purchase_transactions", "gift_purchases": out, "received_gifts_available": false, "activation_status_available": false, "meta": GIFTS_META_NOTE}
-	}
-	return M{"scope": "bedolaga_accounting_transactions", "payments": out, "meta": PAYMENT_STATUS_META_NOTE}
+	return M{"scope": "account_balance_transactions", "payments": out, "meta": PAYMENT_STATUS_META_NOTE}
 }
 func referralData(detail, user M, raw any) M {
-	ref := obj(detail["referrer"])
-	out := selectFields(ref, "referral_code", "effective_referral_commission_percent", "invited_count", "active_referrals")
+	out := selectFields(detail, "referral_code", "invited_count", "paid_referrals")
 	out["was_referred"] = nil
 	if _, ok := user["referred_by_id"]; ok {
 		out["was_referred"] = user["referred_by_id"] != nil
 	}
-	for _, p := range []string{"total_earned", "month_earned"} {
-		k, r := money(ref[p+"_kopeks"], false)
+	for _, p := range []string{"total_earned", "month_earned", "reward_per_first_paid_period"} {
+		k, r := money(detail[p+"_kopeks"], false)
 		out[p+"_kopeks"] = k
 		out[p+"_rubles"] = r
 	}
@@ -411,69 +393,25 @@ func referralData(detail, user M, raw any) M {
 	out["meta"] = REFERRAL_META_NOTE
 	return out
 }
-func maskCode(code string) string {
-	r := []rune(trim(code))
-	if len(r) >= 4 {
-		return string(r[:2]) + "***" + string(r[len(r)-2:])
-	}
-	if len(r) >= 2 {
-		return string(r[:1]) + "***" + string(r[len(r)-1:])
-	}
-	return "***"
-}
-func promoData(raw M, code string, incomplete bool) M {
-	out := M{"scope": "global_promocode_definition", "code_masked": maskCode(code), "globally_valid": false, "reason_code": "not_found", "type": nil, "balance_bonus_kopeks": nil, "balance_bonus_rubles": nil, "subscription_days": 0, "traffic_gb": 0, "uses_left": nil, "valid_from": nil, "valid_until": nil, "user_eligibility": "unknown", "meta": PROMOCODE_META_NOTE}
-	if raw == nil {
-		if incomplete {
-			out["reason_code"] = "lookup_incomplete"
+
+var giftStatuses = map[string]bool{"paid": true, "pending_activation": true, "delivered": true}
+
+func giftsData(raw any, limit int) M {
+	out := []any{}
+	for _, v := range arr(obj(raw)["items"]) {
+		gift, ok := v.(map[string]any)
+		if !ok {
+			continue
 		}
-		return out
-	}
-	out["type"] = raw["type"]
-	out["valid_from"] = raw["valid_from"]
-	out["valid_until"] = raw["valid_until"]
-	uses, validUses := integer(raw["uses_left"])
-	if raw["uses_left"] == nil && raw["max_uses"] != nil && raw["current_uses"] != nil {
-		a, ok := numeric(raw["max_uses"])
-		b, bok := numeric(raw["current_uses"])
-		if ok && bok && math.Trunc(a-b) == a-b {
-			uses = int64(math.Max(0, a-b))
-			validUses = true
+		k, r := money(gift["price_kopeks"], true)
+		m := selectFields(gift, "id", "tariff_name", "period_days", "paid_at", "delivered_at")
+		m["price_kopeks"] = k
+		m["price_rubles"] = r
+		m["activation_status"] = "unknown"
+		if s, ok := gift["status"].(string); ok && giftStatuses[s] {
+			m["activation_status"] = s
 		}
+		out = append(out, m)
 	}
-	if validUses {
-		out["uses_left"] = uses
-	}
-	now := time.Now()
-	from, until := timestamp(raw["valid_from"]), timestamp(raw["valid_until"])
-	switch {
-	case raw["is_active"] != true:
-		out["reason_code"] = "inactive"
-	case !from.IsZero() && from.After(now):
-		out["reason_code"] = "not_yet_valid"
-	case raw["is_valid"] != true || (!until.IsZero() && until.Before(now)) || (validUses && uses <= 0):
-		out["reason_code"] = "expired_or_exhausted"
-	default:
-		out["globally_valid"] = true
-		out["reason_code"] = nil
-	}
-	k, r := money(raw["balance_bonus_kopeks"], false)
-	out["balance_bonus_kopeks"] = k
-	out["balance_bonus_rubles"] = r
-	for _, f := range []string{"subscription_days", "traffic_gb"} {
-		if n, ok := integer(raw[f]); ok && n >= 0 {
-			out[f] = n
-		}
-	}
-	return out
-}
-func numeric(v any) (float64, bool) {
-	if n, ok := v.(json.Number); ok {
-		f, e := strconv.ParseFloat(string(n), 64)
-		return f, e == nil
-	}
-	if n, ok := integer(v); ok {
-		return float64(n), true
-	}
-	return 0, false
+	return M{"scope": "own_gift_purchases", "gift_purchases": capItems(out, limit), "meta": GIFTS_META_NOTE}
 }

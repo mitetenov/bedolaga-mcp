@@ -1,4 +1,4 @@
-package bedolaga
+package peipivo
 
 import (
 	"bytes"
@@ -69,7 +69,7 @@ func TestHTTPTransportLifecycle(t *testing.T) {
 	if sessions[0] == sessions[1] {
 		t.Fatal("session reuse")
 	}
-	call := M{"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": M{"name": "bedolaga_user_get", "arguments": M{"telegram_id": 1}}}
+	call := M{"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": M{"name": "peipivo_user_get", "arguments": M{"telegram_id": 1}}}
 	res, msg := rpcPost(t, client, srv.URL, sessions[0], "", call)
 	result := obj(msg["result"])
 	if res.StatusCode != 200 || result["structuredContent"] != nil || len(arr(result["content"])) != 1 {
@@ -104,7 +104,7 @@ func TestHTTPTransportLifecycle(t *testing.T) {
 		t.Fatal(res.StatusCode, msg)
 	}
 	res, msg = rpcPost(t, client, srv.URL, "", "2026-07-28", M{"jsonrpc": "2.0", "id": 4, "method": "tools/list"})
-	if res.StatusCode != 200 || len(arr(obj(msg["result"])["tools"])) != 8 {
+	if res.StatusCode != 200 || len(arr(obj(msg["result"])["tools"])) != 7 {
 		t.Fatal(res.StatusCode, msg)
 	}
 	res, msg = rpcPost(t, client, srv.URL, "", "2026-07-28", call)
@@ -116,7 +116,7 @@ func TestHTTPHostOriginAndHealth(t *testing.T) {
 	svc := NewService(func() (Config, error) { t.Error("health contacted upstream"); return Config{}, nil })
 	defer svc.Close()
 	handler := NewHTTPHandler(NewServer(svc))
-	for _, host := range []string{"127.0.0.1:3100", "localhost:3100", "[::1]:3100", "bedolaga-mcp:3100", "attacker.invalid:3100"} {
+	for _, host := range []string{"127.0.0.1:3100", "localhost:3100", "[::1]:3100", "peipivo-mcp:3100", "attacker.invalid:3100"} {
 		req := httptest.NewRequest("POST", "http://"+host+"/", strings.NewReader(`{}`))
 		req.Host = host
 		rec := httptest.NewRecorder()

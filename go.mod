@@ -1,4 +1,4 @@
-module github.com/mitetenov/bedolaga-mcp
+module github.com/mitetenov/peipivo-mcp
 
 go 1.27.3
 
