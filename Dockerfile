@@ -15,22 +15,22 @@ COPY go.mod go.sum ./
 # Keep modules in an ordinary layer: external CI layer caches restore them even
 # on fresh builders, where cache-mount contents are not available.
 RUN go mod download
-COPY cmd/bedolaga-mcp/*.go ./cmd/bedolaga-mcp/
-COPY internal/bedolaga/*.go internal/bedolaga/tools.json ./internal/bedolaga/
+COPY cmd/peipivo-mcp/*.go ./cmd/peipivo-mcp/
+COPY internal/peipivo/*.go internal/peipivo/tools.json ./internal/peipivo/
 ARG TARGETOS
 ARG TARGETARCH
 # The compiler cache is cumulative on the local builder; dependencies come from
 # the preceding layer. A network-free compile verifies that layer is complete.
 RUN --network=none \
-    --mount=type=cache,id=bedolaga-go-build-${TARGETOS}-${TARGETARCH},target=/root/.cache/go-build \
+    --mount=type=cache,id=peipivo-go-build-${TARGETOS}-${TARGETARCH},target=/root/.cache/go-build \
     CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH \
-    go build -trimpath -ldflags="-s -w" -o /out/bedolaga-mcp ./cmd/bedolaga-mcp
+    go build -trimpath -ldflags="-s -w" -o /out/peipivo-mcp ./cmd/peipivo-mcp
 
 FROM scratch
 COPY --from=build /runtime/ /
 WORKDIR /app
-COPY --from=build /out/bedolaga-mcp /app/bedolaga-mcp
+COPY --from=build /out/peipivo-mcp /app/peipivo-mcp
 ENV PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 USER appuser
 EXPOSE 3100
-CMD ["/app/bedolaga-mcp", "http"]
+CMD ["/app/peipivo-mcp", "http"]

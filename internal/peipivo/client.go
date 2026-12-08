@@ -1,4 +1,4 @@
-package bedolaga
+package peipivo
 
 import (
 	"bytes"
@@ -28,16 +28,16 @@ func (c *Client) get(ctx context.Context, path string, params url.Values, shape 
 	}
 	req, e := http.NewRequestWithContext(ctx, "GET", target, nil)
 	if e != nil {
-		return nil, domain("upstream_unavailable", "Bedolaga API request failed")
+		return nil, domain("upstream_unavailable", "Peipivo support API request failed")
 	}
 	req.Header.Set("X-API-Key", c.config.APIKey)
 	res, e := c.http.Do(req)
 	if e != nil {
 		var ne net.Error
 		if errors.As(e, &ne) && ne.Timeout() {
-			return nil, domain("upstream_timeout", "Bedolaga API request timed out")
+			return nil, domain("upstream_timeout", "Peipivo support API request timed out")
 		}
-		return nil, domain("upstream_unavailable", "Bedolaga API is unreachable")
+		return nil, domain("upstream_unavailable", "Peipivo support API is unreachable")
 	}
 	defer res.Body.Close()
 	switch s := res.StatusCode; {
@@ -45,56 +45,53 @@ func (c *Client) get(ctx context.Context, path string, params url.Values, shape 
 		if lookup {
 			return nil, domain("user_not_found", "User not found")
 		}
-		return nil, domain("upstream_unavailable", "Requested Bedolaga resource is unavailable")
+		return nil, domain("upstream_unavailable", "Requested Peipivo resource is unavailable")
 	case s == 401 || s == 403:
-		return nil, domain("unauthorized", "Invalid or missing Bedolaga API credentials")
+		return nil, domain("unauthorized", "Invalid or missing Peipivo support API credentials")
 	case s == 429:
-		return nil, domain("rate_limited", "Bedolaga API rate limit reached")
+		return nil, domain("rate_limited", "Peipivo support API rate limit reached")
 	case s == 422:
-		return nil, domain("invalid_input", "Bedolaga API rejected the request parameters")
+		return nil, domain("invalid_input", "Peipivo support API rejected the request parameters")
 	case s >= 500:
-		return nil, domain("upstream_unavailable", "Bedolaga API is unavailable")
+		return nil, domain("upstream_unavailable", "Peipivo support API is unavailable")
 	case s != 200:
-		return nil, domain("upstream_unavailable", fmt.Sprintf("Unexpected Bedolaga API status %d", s))
+		return nil, domain("upstream_unavailable", fmt.Sprintf("Unexpected Peipivo support API status %d", s))
 	}
 	data, e := io.ReadAll(res.Body)
 	if e != nil {
-		return nil, domain("upstream_unavailable", "Bedolaga API request failed")
+		return nil, domain("upstream_unavailable", "Peipivo support API request failed")
 	}
 	dec := json.NewDecoder(bytes.NewReader(data))
 	dec.UseNumber()
 	var v any
 	if dec.Decode(&v) != nil {
-		return nil, domain("invalid_upstream_response", "Bedolaga API returned an invalid response")
+		return nil, domain("invalid_upstream_response", "Peipivo support API returned an invalid response")
 	}
 	var trailing any
 	if dec.Decode(&trailing) != io.EOF {
-		return nil, domain("invalid_upstream_response", "Bedolaga API returned an invalid response")
+		return nil, domain("invalid_upstream_response", "Peipivo support API returned an invalid response")
 	}
 	switch shape {
 	case "object":
 		if _, ok := v.(map[string]any); !ok {
-			return nil, domain("invalid_upstream_response", "Bedolaga API returned an unexpected response shape")
+			return nil, domain("invalid_upstream_response", "Peipivo support API returned an unexpected response shape")
 		}
 	case "list":
 		a, ok := v.([]any)
 		if !ok {
-			return nil, domain("invalid_upstream_response", "Bedolaga API returned an unexpected response shape")
+			return nil, domain("invalid_upstream_response", "Peipivo support API returned an unexpected response shape")
 		}
 		for _, item := range a {
 			if _, ok := item.(map[string]any); !ok {
-				return nil, domain("invalid_upstream_response", "Bedolaga API returned an unexpected list item shape")
+				return nil, domain("invalid_upstream_response", "Peipivo support API returned an unexpected list item shape")
 			}
 		}
 	}
 
 	return v, nil
 }
-func params(owner any, limit int, kind string) url.Values {
-	p := url.Values{"limit": {fmt.Sprint(limit)}, "offset": {"0"}}
-	if owner != nil {
-		p.Set("user_id", fmt.Sprint(owner))
-	}
+func params(limit int, kind string) url.Values {
+	p := url.Values{"limit": {fmt.Sprint(limit)}}
 	if kind != "" {
 		p.Set("type", kind)
 	}

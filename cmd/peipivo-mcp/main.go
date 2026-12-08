@@ -13,7 +13,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/mitetenov/bedolaga-mcp/internal/bedolaga"
+	"github.com/mitetenov/peipivo-mcp/internal/peipivo"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
@@ -30,7 +30,7 @@ func run(args []string) error {
 	}
 	switch mode {
 	case "--version", "version":
-		fmt.Println(bedolaga.Version)
+		fmt.Println(peipivo.Version)
 		return nil
 	case "healthcheck":
 		port := strings.TrimSpace(os.Getenv("MCP_HTTP_PORT"))
@@ -56,21 +56,21 @@ func run(args []string) error {
 		return nil
 	case "http", "stdio":
 	default:
-		return fmt.Errorf("usage: bedolaga-mcp [http|stdio|healthcheck|--version]")
+		return fmt.Errorf("usage: peipivo-mcp [http|stdio|healthcheck|--version]")
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	svc := bedolaga.NewService(func() (bedolaga.Config, error) { return bedolaga.EnvConfig(mode == "http") })
+	svc := peipivo.NewService(func() (peipivo.Config, error) { return peipivo.EnvConfig(mode == "http") })
 	defer svc.Close()
-	server := bedolaga.NewServer(svc)
+	server := peipivo.NewServer(svc)
 	if mode == "stdio" {
 		return server.Run(ctx, &mcp.StdioTransport{})
 	}
-	config, e := bedolaga.EnvConfig(true)
+	config, e := peipivo.EnvConfig(true)
 	if e != nil {
 		return e
 	}
-	httpServer := &http.Server{Addr: config.Address(), Handler: bedolaga.NewHTTPHandler(server), ReadHeaderTimeout: 10 * time.Second}
+	httpServer := &http.Server{Addr: config.Address(), Handler: peipivo.NewHTTPHandler(server), ReadHeaderTimeout: 10 * time.Second}
 	done := make(chan error, 1)
 	go func() { done <- httpServer.ListenAndServe() }()
 	select {

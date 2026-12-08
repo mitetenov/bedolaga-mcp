@@ -1,4 +1,4 @@
-package bedolaga
+package peipivo
 
 import (
 	"fmt"
@@ -8,8 +8,8 @@ import (
 	"time"
 )
 
-const Version = "1.2.0"
-const Name = "bedolaga-mcp"
+const Version = "2.0.0"
+const Name = "peipivo-mcp"
 
 type Config struct {
 	APIURL, APIKey, Host string
@@ -33,26 +33,26 @@ func LoadConfig(env func(string) string, httpMode bool) (Config, error) {
 		return v, nil
 	}
 	var e error
-	c.APIURL, e = require("BEDOLAGA_API_URL", "Bedolaga Web API base URL")
+	c.APIURL, e = require("PEIPIVO_SUPPORT_API_URL", "Peipivo internal support API base URL")
 	if e != nil {
 		return c, e
 	}
 	scheme, rest, ok := strings.Cut(c.APIURL, "://")
 	if !ok || (strings.ToLower(scheme) != "http" && strings.ToLower(scheme) != "https") || strings.TrimSpace(rest) == "" {
-		return c, domain("not_configured", "BEDOLAGA_API_URL must be an http(s) URL")
+		return c, domain("not_configured", "PEIPIVO_SUPPORT_API_URL must be an http(s) URL")
 	}
 	c.APIURL = strings.TrimRight(c.APIURL, "/")
-	c.APIKey, e = require("BEDOLAGA_API_KEY", "Bedolaga Web API key")
+	c.APIKey, e = require("PEIPIVO_SUPPORT_API_KEY", "Peipivo internal support API key")
 	if e != nil {
 		return c, e
 	}
-	raw := strings.TrimSpace(env("BEDOLAGA_TIMEOUT_MS"))
+	raw := strings.TrimSpace(env("PEIPIVO_TIMEOUT_MS"))
 	if raw == "" {
 		raw = "10000"
 	}
 	ms, e := strconv.Atoi(raw)
 	if e != nil || ms <= 0 {
-		return c, domain("not_configured", "BEDOLAGA_TIMEOUT_MS must be a positive integer (milliseconds)")
+		return c, domain("not_configured", "PEIPIVO_TIMEOUT_MS must be a positive integer (milliseconds)")
 	}
 	c.Timeout = time.Duration(ms) * time.Millisecond
 	c.Host = strings.TrimSpace(env("MCP_HTTP_HOST"))
